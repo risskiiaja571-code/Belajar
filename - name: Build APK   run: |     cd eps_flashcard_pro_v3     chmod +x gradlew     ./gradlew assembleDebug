@@ -16,31 +16,35 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y unzip
 
       - name: Unzip project
-        run: unzip "eps_flashcard_pro_v3.zip" -d project
+        run: unzip "eps_flashcard_pro_v3.zip" -d .
 
-      - name: Check files
-        run: |
-          pwd
-          ls -la
-          ls -la project || true
-          ls -la project/eps_flashcard_pro_v3 || true
-
-      - name: Setup Java
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Gradle
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.7
+
+      - name: Show project files
+        run: |
+          ls -la
+          ls -la eps_flashcard_pro_v3
+          ls -la eps_flashcard_pro_v3/app
 
       - name: Build APK
         run: |
-          cd project/eps_flashcard_pro_v3
-          gradle assembleDebug
+          cd eps_flashcard_pro_v3
+          gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: project/eps_flashcard_pro_v3/app/build/outputs/apk/debug/*.apk
+          path: eps_flashcard_pro_v3/app/build/outputs/apk/debug/*.apk
