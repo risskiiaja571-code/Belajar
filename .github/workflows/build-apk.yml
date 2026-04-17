@@ -2,6 +2,7 @@ name: Build APK
 
 on:
   push:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -15,22 +16,31 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y unzip
 
       - name: Unzip project
-        run: unzip eps_flashcard_pro_v3.zip -d project
+        run: unzip "eps_flashcard_pro_v3.zip" -d project
 
-      - name: Set up JDK
+      - name: Check files
+        run: |
+          pwd
+          ls -la
+          ls -la project || true
+          ls -la project/eps_flashcard_pro_v3 || true
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v3
+
       - name: Build APK
         run: |
           cd project/eps_flashcard_pro_v3
-          chmod +x gradlew || true
-          ./gradlew assembleDebug || gradle assembleDebug
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: project/eps_flashcard_pro_v3/app/build/outputs/apk/debug/app-debug.apk
+          path: project/eps_flashcard_pro_v3/app/build/outputs/apk/debug/*.apk
